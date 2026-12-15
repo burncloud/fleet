@@ -1,0 +1,21 @@
+[package]
+name = "burncloud-fleet"
+version = "0.1.0"
+edition = "2021"
+rust-version = "1.100.0"
+publish = false
+license = "MIT OR Apache-2.0"
+description = "Local deployment and settlement integration for BurnCloud"
+
+[lints.rust]
+unsafe_code = "forbid"
+
+[dependencies]
+burncloud-compute = { git = "https://github.com/burncloud/compute", rev = "22a1f7d02c0176ba8d87487f6568eab23e564b12", version = "=0.1.0" }
+burncloud-inference = { git = "https://github.com/burncloud/inference", rev = "04c23fe7cdb0a02de283efc6cc857345ddd4f557", version = "=0.1.0" }
+burncloud-network = { git = "https://github.com/burncloud/network", rev = "0518dcc4b7bf693add77fffda6f2e02312942265", version = "=0.1.0" }
+burncloud-trust = { git = "https://github.com/burncloud/trust", rev = "35224b085a236ac45150b3da00772776735a6560", version = "=0.1.0" }
+commerce = { git = "https://github.com/burncloud/commerce", rev = "5630dd86fb06cf34cbf2a4f52addb2b7a13132cd", version = "=0.1.0" }
+serde = { version = "=1.0.230", features = ["derive"] }
+serde_json = "=1.0.157"
+hex = "=0.4.3"
