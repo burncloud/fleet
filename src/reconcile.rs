@@ -1,6 +1,7 @@
 //! Validate a local metering receipt against the frozen price and posted wallet journal.
 //! Only the trusted launcher can submit observations over the worker's private pipe.
 use super::{Result, MODEL, TENANT};
+use burncloud_fleet::estimate_cost_nanos;
 use burncloud_trust::{sha256, Audit, Posting, Quote, Record, Signer, Source, Usage};
 use commerce::{Book, Contract, Side, Trade};
 use serde::{Deserialize, Serialize};
@@ -127,23 +128,6 @@ fn parse(input: &[u8]) -> Result<Evidence> {
     Ok(obs)
 }
 
-fn estimated(obs: &Evidence) -> Result<u64> {
-    let mut cost = obs.quote.cost;
-    if cost[1] == 0 {
-        cost[1] = cost[0];
-    }
-    Ok(obs
-        .tokens
-        .iter()
-        .zip(cost)
-        .try_fold(0u128, |sum, (&count, rate)| {
-            sum.checked_add(u128::from(count) * u128::from(rate))
-        })
-        .ok_or("amount overflow")?
-        .div_ceil(1_000_000)
-        .try_into()?)
-}
-
 fn decide(obs: &Evidence, artifact: [u8; 32], keys: &Keys) -> Result<Decision> {
     let usage = Usage {
         tenant: TENANT.into(),
@@ -176,7 +160,9 @@ fn decide(obs: &Evidence, artifact: [u8; 32], keys: &Keys) -> Result<Decision> {
     let receipt = Receipt {
         request: obs.request.clone(),
         revenue: obs.posting.revenue,
-        estimated: estimated(obs)?,
+        estimated: estimate_cost_nanos(obs.tokens, obs.quote.cost)
+            .ok_or("amount overflow")?
+            .try_into()?,
         actual_margin: None,
         audit_id: hex::encode(sha256(obs.request.as_bytes())),
         anchor: hex::encode(anchor),
