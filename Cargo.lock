@@ -77,7 +77,7 @@ checksum = "4e7648175b45a9a48536d676f68d918270699102aa8dab5496df06904c914600"
 [[package]]
 name = "commerce"
 version = "0.1.0"
-source = "git+https://github.com/burncloud/commerce?rev=5630dd86fb06cf34cbf2a4f52addb2b7a13132cd#5630dd86fb06cf34cbf2a4f52addb2b7a13132cd"
+source = "git+https://github.com/burncloud/commerce?rev=9d15764acd4a27e62e310532b40544da96a4e385#9d15764acd4a27e62e310532b40544da96a4e385"
 
 [[package]]
 name = "find-msvc-tools"
