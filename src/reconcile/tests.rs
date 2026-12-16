@@ -69,6 +69,27 @@ fn unverified_invoice_before_or_after_a_trade_never_confirms_cost() {
 }
 
 #[test]
+fn commerce_v1_journal_replays_unchanged_and_rejects_a_bad_checksum() {
+    const LEGACY: &[u8] = b"BC-USD-1\n\
+        C|sales|S|local-customer|local-text|local-cpu|p-1|10|100\n\
+        C|purchase|P|cpu-vendor|local-text|local-cpu|d-1|10|100\n\
+        T|local-customer|req|sales|purchase|20|52500|26250\n\
+        \x62\xbb\xa9\x64\x7b\x60\x6d\x74";
+    let root = Sandbox::new();
+    let keys = Keys::generate().unwrap();
+    let receipt = root.send(&keys, &input()).unwrap();
+    assert_eq!(root.book(), LEGACY);
+    assert_eq!(root.send(&keys, &input()).unwrap(), receipt);
+    assert_eq!(root.book(), LEGACY);
+
+    let mut damaged = LEGACY.to_vec();
+    *damaged.last_mut().unwrap() ^= 1;
+    fs::write(root.0.join("commerce/commerce.usd"), &damaged).unwrap();
+    assert!(root.send(&keys, &input()).is_err());
+    assert_eq!(root.book(), damaged);
+}
+
+#[test]
 fn lost_confirmation_can_be_replayed_after_reloading_the_same_seeds() {
     let root = Sandbox::new();
     let a = Signer::generate().unwrap().public_key();
